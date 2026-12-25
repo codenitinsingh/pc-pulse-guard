@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PC Pulse Guard — Local Security &amp; Smart Cleanup</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar (collapses to top/bottom bar on narrow/portrait screens) -->
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <div class="brand-mark" id="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="30" height="30">
+            <rect x="2" y="2" width="32" height="32" rx="8" fill="#0b111b" stroke="currentColor" stroke-width="2"/>
+            <circle class="tl-dot tl-red" cx="18" cy="10" r="3.4"/>
+            <circle class="tl-dot tl-amber" cx="18" cy="18" r="3.4"/>
+            <circle class="tl-dot tl-green" cx="18" cy="26" r="3.4"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name" id="app-name">PC Pulse Guard</span>
+          <span class="brand-sub">Local Monitor · v<span id="app-version">1.0.0</span></span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="main-nav">
+        <button class="nav-item active" data-view="overview" id="nav-overview" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+          <span>Overview</span>
+        </button>
+        <button class="nav-item" data-view="radar" id="nav-radar" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><line x1="12" y1="12" x2="18" y2="6"/></svg>
+          <span>Radar</span>
+        </button>
+        <button class="nav-item" data-view="firewall" id="nav-firewall" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z"/></svg>
+          <span>Firewall &amp; Ports</span>
+          <span class="nav-badge" id="nav-lease-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="signals" id="nav-signals" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4m0 4h.01M10.3 3.9L1.8 18.4A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.6L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <span>Attack Signals</span>
+          <span class="nav-badge alert" id="nav-diff-badge" hidden>0</span>
+        </button>
+        <button class="nav-item" data-view="cleaner" id="nav-cleaner" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+          <span>Smart Cleaner</span>
+        </button>
+        <button class="nav-item" data-view="settings" id="nav-settings" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span>Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="footprint-line">
+          <span class="dot-status" id="sidebar-status-dot"></span>
+          <span id="sidebar-status-text">Initializing</span>
+        </div>
+        <div class="footprint-meta mono">
+          <span>Daemon RAM: <strong id="sidebar-ram">--</strong></span>
+        </div>
+        <button class="btn btn-sm btn-ghost w-full" id="btn-toggle-drawer-side" type="button">
+          Live Log Drawer
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main workspace -->
+    <div class="main-wrap">
+      <!-- Slim non-admin amber banner -->
+      <div class="top-banner amber" id="admin-banner" hidden>
+        <div class="banner-body">
+          <strong>Standard User Mode:</strong>
+          <span id="admin-banner-text">Readable checks are active. Admin is required for exact EXE owner mapping, firewall rule edits, lease auto-revocation, and pfirewall.log toggling.</span>
+        </div>
+        <button class="btn btn-sm btn-amber" id="btn-banner-admin" type="button">Restart as Admin</button>
+      </div>
+
+      <!-- Optional honest indicator when previewing on non-Windows host with demo fixtures -->
+      <div class="top-banner info" id="demo-banner" hidden>
+        <div class="banner-body">
+          <strong>Preview Environment:</strong>
+          <span id="demo-banner-text"></span>
+        </div>
+      </div>
+
+      <!-- Expired Dev Port Lease Banner -->
+      <div class="top-banner red" id="lease-expired-banner" hidden>
+        <div class="banner-body" id="lease-expired-body"></div>
+        <div class="banner-actions" id="lease-expired-actions"></div>
+      </div>
+
+      <!-- Slim mobile/header bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 class="view-title" id="view-title">Overview</h1>
+          <span class="conn-pill mono" id="top-conn-pill">Checking...</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-sm btn-ghost" id="btn-theme-quick" type="button" title="Toggle Dark/Light theme">Light</button>
+          <button class="btn btn-sm btn-ghost" id="btn-pause-top" type="button">Pause Feed</button>
+          <button class="btn btn-sm btn-primary" id="btn-refresh-top" type="button">Refresh</button>
+          <button class="btn btn-sm btn-ghost mobile-only" id="btn-drawer-mobile" type="button">Logs</button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content">
+        <!-- VIEW 1: OVERVIEW -->
+        <section class="view active" id="view-overview" data-view-panel="overview">
+          <div class="hero-banner status-amber" id="hero-banner">
+            <div class="hero-left">
+              <div class="traffic-light-widget" id="hero-traffic-light" aria-hidden="true">
+                <span class="bulb red"></span>
+                <span class="bulb amber"></span>
+                <span class="bulb green"></span>
+              </div>
+              <div>
+                <div class="hero-kicker" id="hero-kicker">SYSTEM PULSE</div>
+                <h2 class="hero-headline" id="hero-headline">Initializing Monitor...</h2>
+                <p class="hero-summary" id="hero-summary">Collecting live network interfaces, active sockets, and configuration rules.</p>
+                <p class="hero-honest">Honest framing: shows local baseline matches, exposures, persistence changes, and firewall drop records — never a guarantee of zero threats.</p>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" id="btn-hero-baseline" type="button">Capture Baseline</button>
+              <button class="btn" id="btn-hero-eod" type="button">End-of-Day Check</button>
+            </div>
+          </div>
+
+          <div class="conn-strip" id="conn-strip">
+            <div class="conn-item"><span class="conn-label">Adapter</span><strong id="cs-adapter">Offline</strong></div>
+            <div class="conn-item"><span class="conn-label">Interface</span><span class="mono" id="cs-iface">—</span></div>
+            <div class="conn-item"><span class="conn-label">Local IP</span><span class="mono" id="cs-ip">—</span></div>
+            <div class="conn-item"><span class="conn-label">Last Scan</span><span class="mono" id="cs-scan">—</span></div>
+            <div class="conn-item"><span class="conn-label">Privilege</span><span class="badge" id="cs-priv">Standard</span></div>
+          </div>
+
+          <!-- Active Dev Port Leases summary on home -->
+          <div class="card" id="home-leases-card" hidden>
+            <div class="card-head">
+              <h3>Active Temporary Dev Port Leases</h3>
+              <button class="btn btn-sm" data-goto="firewall" type="button">Manage Leases</button>
+            </div>
+            <div id="home-leases-list" class="lease-grid"></div>
+          </div>
+
+          <div class="kpi-grid">
+            <button class="kpi-card" data-goto="radar" type="button" id="kpi-connections">
+              <div class="kpi-label">Active Connections</div>
+              <div class="kpi-value mono" id="kpi-conn-val">0</div>
+              <div class="kpi-sub mono" id="kpi-conn-sub">In: 0 · Out: 0</div>
+            </button>
+            <button class="kpi-card" data-goto="firewall" type="button" id="kpi-ports">
+              <div class="kpi-label">Open / Exposed Ports</div>
+              <div class="kpi-value mono" id="kpi-ports-val">0</div>
+              <div class="kpi-sub mono" id="kpi-ports-sub">LAN/WAN exposed: 0</div>
+            </button>
+            <button class="kpi-card" data-goto="signals" type="button" id="kpi-drops">
+              <div class="kpi-label">Firewall Drops (1 hr)</div>
+              <div class="kpi-value mono" id="kpi-drops-val">—</div>
+              <div class="kpi-sub" id="kpi-drops-sub">Click to enable pfirewall.log</div>
+            </button>
+            <button class="kpi-card" data-goto="cleaner" type="button" id="kpi-cleaner">
+              <div class="kpi-label">Reclaimable Space</div>
+              <div class="kpi-value mono" id="kpi-clean-val">Dry-Run</div>
+              <div class="kpi-sub mono" id="kpi-clean-sub">Run preview scan (safe vs caution)</div>
+            </button>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <h3>Live Throughput (Last 60s)</h3>
+                <div class="spark-legend mono">
+                  <span class="leg-rx">↓ <strong id="spark-rx-now">0 B/s</strong></span>
+                  <span class="leg-tx">↑ <strong id="spark-tx-now">0 B/s</strong></span>
+                </div>
+              </div>
+              <div class="sparkline-box" id="sparkline-box">
+                <svg id="sparkline-svg" viewBox="0 0 600 130" preserveAspectRatio="none" aria-label="Network throughput chart"></svg>
+                <div class="spark-axis mono">
+                  <span>-60s</span>
+                  <span id="spark-peak">Peak: 0 B/s</span>
+                  <span>Now</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>What Changed Today?</h3>
+                <span class="badge" id="diff-status-badge">Pending</span>
+              </div>
+              <p class="muted-text" id="diff-summary-text">Comparing live ports, firewall rules, and startup entries against saved baseline.</p>
+              <div class="diff-preview-list" id="diff-preview-list"></div>
+              <div class="card-actions">
+                <button class="btn btn-sm" id="btn-inspect-diff" type="button">Inspect Diff</button>
+                <button class="btn btn-sm btn-primary" id="btn-accept-baseline" type="button">Accept as New Baseline</button>
+                <button class="btn btn-sm" id="btn-export-html-home" type="button">Export Report</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-bar">
+            <button class="btn btn-sm" id="qb-refresh" type="button">Refresh Now</button>
+            <button class="btn btn-sm" id="qb-pause" type="button">Pause Live Feed</button>
+            <button class="btn btn-sm btn-primary" id="qb-clean" type="button">Quick Safe Clean Preview</button>
+            <button class="btn btn-sm" id="qb-eod" type="button">End-of-Day Check</button>
+            <button class="btn btn-sm" id="qb-drawer" type="button">Toggle Log Drawer</button>
+          </div>
+        </section>
+
+        <!-- VIEW 2: LIVE PROCESS & CONNECTION RADAR -->
+        <section class="view" id="view-radar" data-view-panel="radar">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <input type="search" id="radar-search" class="input" placeholder="Search app, PID, IP, port, hostname… (Ctrl+K)">
+            </div>
+            <div class="toolbar-controls">
+              <label class="inline-label">Poll
+                <select id="radar-poll-select" class="select">
+                  <option value="2">2s</option>
+                  <option value="5" selected>5s</option>
+                  <option value="15">15s</option>
+                  <option value="0">Manual</option>
+                </select>
+              </label>
+              <button class="btn btn-sm" id="btn-radar-pause" type="button">Pause</button>
+              <button class="btn btn-sm btn-primary" id="btn-radar-refresh" type="button">Refresh</button>
+            </div>
+          </div>
+
+          <div class="chip-row" id="radar-chips">
+            <button class="chip active" data-filter="all" type="button">All</button>
+            <button class="chip" data-filter="lanwan" type="button">LAN/WAN Only</button>
+            <button class="chip" data-filter="listening" type="button">Listening</button>
+            <button class="chip" data-filter="ecosystem" type="button">My Ecosystem</button>
+            <button class="chip" data-filter="unknown" type="button">Unknown</button>
+            <button class="chip" data-filter="hightraffic" type="button">High Traffic</button>
+          </div>
+
+          <div class="table-card">
+            <table class="data-table responsive-table" id="radar-table">
+              <thead>
+                <tr>
+                  <th data-sort="processName">App / EXE</th>
+                  <th data-sort="pid">PID</th>
+                  <th data-sort="protocol">Proto</th>
+                  <th data-sort="localPort">Local</th>
+                  <th data-sort="remoteIp">Remote / Host</th>
+                  <th data-sort="scope">Scope</th>
+                  <th data-sort="speed">Speed</th>
+                  <th data-sort="state">State</th>
+                  <th data-sort="category">Category</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="radar-tbody"></tbody>
+            </table>
+            <div class="empty-state" id="radar-empty" hidden>No sockets match the active filter.</div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: FIREWALL, PORTS & ECOSYSTEM REPORTER -->
+        <section class="view" id="view-firewall" data-view-panel="firewall">
+          <div class="scope-explainer">
+            <strong>Binding Scope Guide:</strong>
+            <span class="scope-pill safe" title="Reachable ONLY by programs running on this PC.">127.0.0.1 / Loopback (Safe Local)</span>
+            <span class="scope-pill lan" title="Reachable by phones, laptops, or routers on your local Wi-Fi/Ethernet (e.g. 0.0.0.0 or LocalSubnet).">0.0.0.0 / LAN (Local Network)</span>
+            <span class="scope-pill public" title="Exposed on Public Wi-Fi or unrestricted inbound rules. Use with caution.">WAN / Public (Exposed)</span>
+          </div>
+
+          <div class="toolbar">
+            <div class="tab-bar" id="fw-tabs">
+              <button class="tab active" data-bucket="ecosystem" type="button">My Ecosystem <span class="tab-count" id="fwc-eco">0</span></button>
+              <button class="tab" data-bucket="windows-core" type="button">Windows Core <span class="tab-count" id="fwc-core">0</span></button>
+              <button class="tab" data-bucket="third-party" type="button">Third-Party <span class="tab-count" id="fwc-3p">0</span></button>
+              <button class="tab" data-bucket="unknown" type="button">Unknown / Review <span class="tab-count" id="fwc-unk">0</span></button>
+            </div>
+            <div class="toolbar-controls">
+              <input type="search" id="fw-search" class="input input-sm" placeholder="Filter rules…">
+              <button class="btn btn-sm btn-primary" id="btn-add-eco-rule" type="button">+ Add Rule</button>
+              <button class="btn btn-sm" id="btn-edit-raw-rules" type="button">Raw JSON</button>
+            </div>
+          </div>
+
+          <div class="card" id="fw-leases-panel" hidden>
+            <div class="card-head">
+              <h3>Dev Port Leases</h3>
+              <span class="muted-text">Temporary time-limited exposures with countdown &amp; expiry prompt</span>
+            </div>
+            <div class="lease-grid" id="fw-leases-list"></div>
+          </div>
+
+          <div class="card" id="fw-note-box" hidden></div>
+
+          <div class="rule-grid" id="fw-list"></div>
+          <div class="empty-state" id="fw-empty" hidden>No firewall or ecosystem entries in this bucket.</div>
+        </section>
+
+        <!-- VIEW 4: ATTACK SIGNALS, PERSISTENCE & DROP FEED -->
+        <section class="view" id="view-signals" data-view-panel="signals">
+          <div class="card baseline-invite" id="baseline-invite" hidden>
+            <div>
+              <h3>Capture Your Clean Baseline Snapshot</h3>
+              <p class="muted-text">Saving a baseline lets PC Pulse Guard flag new listening ports, Loopback → LAN/WAN scope shifts, new firewall rules, and startup changes accurately.</p>
+            </div>
+            <button class="btn btn-primary" id="btn-invite-baseline" type="button">Capture Baseline Now</button>
+          </div>
+
+          <div class="toolbar">
+            <div>
+              <h2 class="section-h">Baseline Diff &amp; Exposure Signals</h2>
+              <p class="muted-text mono" id="sig-baseline-meta">Baseline: Not captured yet</p>
+            </div>
+            <div class="toolbar-controls">
+              <button class="btn btn-sm btn-primary" id="btn-sig-capture" type="button">Capture New Baseline</button>
+              <button class="btn btn-sm" id="btn-export-json" type="button">Export JSON</button>
+              <button class="btn btn-sm" id="btn-export-html" type="button">Export HTML</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h3>Detected Changes vs Baseline</h3><span class="badge" id="sig-diff-count">0 changes</span></div>
+            <div id="sig-diff-list" class="diff-list"></div>
+          </div>
+
+          <!-- pfirewall.log section -->
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h3>Firewall Dropped-Packet Feed <span class="mono muted-inline">(pfirewall.log)</span></h3>
+                <p class="muted-text" id="drop-status-msg">Windows disables dropped-packet logging by default.</p>
+              </div>
+              <button class="btn btn-sm btn-primary" id="btn-toggle-droplog" type="button">Enable Firewall Drop Logging</button>
+            </div>
+            <div class="drop-kpis">
+              <div class="mini-kpi"><span class="kpi-label">Drops (1 hr)</span><strong class="mono" id="drop-1h">0</strong></div>
+              <div class="mini-kpi"><span class="kpi-label">Drops (24 hrs)</span><strong class="mono" id="drop-24h">0</strong></div>
+              <div class="mini-kpi"><span class="kpi-label">Spike Status</span><strong id="drop-spike">Normal</strong></div>
+            </div>
+            <div class="three-col" id="drop-breakdowns" hidden>
+              <div><h4>Top Blocked IPs</h4><div id="drop-top-ips" class="bar-list"></div></div>
+              <div><h4>Top Ports</h4><div id="drop-top-ports" class="bar-list"></div></div>
+              <div><h4>Protocols</h4><div id="drop-protos" class="bar-list"></div></div>
+            </div>
+            <div class="table-wrap" id="drop-table-wrap" hidden>
+              <table class="data-table responsive-table">
+                <thead><tr><th>Time</th><th>Dir</th><th>Proto</th><th>Source IP:Port</th><th>Dest IP:Port</th><th>Size</th></tr></thead>
+                <tbody id="drop-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head"><h3>Startup Persistence &amp; Tasks</h3><span class="badge" id="pers-count">0</span></div>
+              <div class="table-wrap">
+                <table class="data-table responsive-table">
+                  <thead><tr><th>Type</th><th>Name</th><th>Command / Path</th></tr></thead>
+                  <tbody id="pers-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h3>DNS Cache Summary</h3><span class="badge" id="dns-count">0</span></div>
+              <div class="table-wrap">
+                <table class="data-table responsive-table">
+                  <thead><tr><th>Domain</th><th>Type</th><th>Address</th><th>TTL</th></tr></thead>
+                  <tbody id="dns-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: SMART CLEANER & QUARANTINE -->
+        <section class="view" id="view-cleaner" data-view-panel="cleaner">
+          <div class="toolbar">
+            <div class="tab-bar" id="cleaner-tabs">
+              <button class="tab active" data-ctab="scan" type="button">Impact Preview Scanner</button>
+              <button class="tab" data-ctab="quarantine" type="button">Quarantine &amp; Restore <span class="tab-count" id="q-tab-count">0</span></button>
+            </div>
+            <div class="toolbar-controls">
+              <button class="btn btn-sm" id="btn-scan-eod" type="button">End-of-Day Check</button>
+              <button class="btn btn-sm btn-primary" id="btn-scan-dryrun" type="button">Scan Dry-Run Preview</button>
+            </div>
+          </div>
+
+          <!-- Scan sub-tab -->
+          <div id="ctab-scan">
+            <div class="card cleaner-summary" id="cleaner-summary-card">
+              <div class="cs-grid">
+                <div><span class="kpi-label">Scan Mode</span><strong id="cl-mode">Not scanned yet</strong></div>
+                <div><span class="kpi-label">Items Found</span><strong class="mono" id="cl-items">0</strong></div>
+                <div><span class="kpi-label">Safe (Low Risk)</span><strong class="mono txt-green" id="cl-safe">0 B</strong></div>
+                <div><span class="kpi-label">Caution / Ask</span><strong class="mono txt-amber" id="cl-caut">0 B</strong></div>
+                <div><span class="kpi-label">Locked Targets</span><strong class="mono txt-red" id="cl-locked">0</strong></div>
+              </div>
+              <div class="cs-actions">
+                <p class="muted-text">Nothing is ever deleted blindly. Approved items move to hidden <code>_quarantine/</code> for soft recovery before permanent purge.</p>
+                <button class="btn btn-danger" id="btn-clean-selected" type="button" disabled>Move Selected to Quarantine</button>
+              </div>
+            </div>
+
+            <div class="cleaner-list" id="cleaner-targets">
+              <div class="empty-state">Click <strong>Scan Dry-Run Preview</strong> or <strong>End-of-Day Check</strong> to inspect reclaimable targets safely (zero files modified).</div>
+            </div>
+          </div>
+
+          <!-- Quarantine sub-tab -->
+          <div id="ctab-quarantine" hidden>
+            <div class="toolbar">
+              <input type="search" id="q-search" class="input" placeholder="Search quarantined original paths or app tags…">
+              <div class="toolbar-controls">
+                <span class="muted-text mono" id="q-usage">0 B / 2048 MB</span>
+                <button class="btn btn-sm" id="btn-q-restore-sel" type="button">Restore Selected</button>
+                <button class="btn btn-sm btn-primary" id="btn-q-restore-all" type="button">Restore All</button>
+                <button class="btn btn-sm btn-danger" id="btn-q-purge-exp" type="button">Purge Expired</button>
+              </div>
+            </div>
+            <div class="table-card">
+              <table class="data-table responsive-table">
+                <thead>
+                  <tr>
+                    <th style="width:34px"><input type="checkbox" id="q-check-all" aria-label="Select all quarantine items"></th>
+                    <th>Original Path</th>
+                    <th>Category / App</th>
+                    <th>Size</th>
+                    <th>Quarantined</th>
+                    <th>Expires</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="q-tbody"></tbody>
+              </table>
+              <div class="empty-state" id="q-empty">Quarantine is empty. Items moved by Smart Cleaner are held here for safe restore.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 6: SETTINGS -->
+        <section class="view" id="view-settings" data-view-panel="settings">
+          <div class="settings-grid">
+            <div class="card">
+              <h3>Startup &amp; System Tray</h3>
+              <label class="toggle-row">
+                <span><strong>Start with Windows</strong><small>Launch silently to System Tray on login (HKCU Run)</small></span>
+                <input type="checkbox" id="set-start-win">
+              </label>
+              <label class="toggle-row">
+                <span><strong>Minimize to Tray on Close</strong><small>Keep monitoring silently when dashboard window closes</small></span>
+                <input type="checkbox" id="set-min-tray">
+              </label>
+              <label class="toggle-row">
+                <span><strong>End-of-Day Reminder</strong><small>Flag recently modified creative/project files before exit</small></span>
+                <input type="checkbox" id="set-eod-rem">
+              </label>
+              <div class="settings-btn-row">
+                <button class="btn btn-sm" id="btn-create-shortcuts" type="button">Create Desktop &amp; Start Menu Shortcuts</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Alerts, Polling &amp; Appearance</h3>
+              <label class="toggle-row">
+                <span><strong>Internet Connect Auto-Alert</strong><small>Log &amp; notify immediately when Wi-Fi/Ethernet changes</small></span>
+                <input type="checkbox" id="set-net-alert">
+              </label>
+              <label class="toggle-row">
+                <span><strong>Tray Toast Notifications</strong><small>Show native balloon alerts for leases &amp; disconnects</small></span>
+                <input type="checkbox" id="set-toasts">
+              </label>
+              <label class="toggle-row">
+                <span><strong>Pause All Alerts</strong><small>Temporarily mute notifications (tray icon turns slate)</small></span>
+                <input type="checkbox" id="set-alerts-paused">
+              </label>
+              <div class="form-row-inline">
+                <label for="set-poll">Polling Interval</label>
+                <select id="set-poll" class="select">
+                  <option value="2">Every 2 seconds</option>
+                  <option value="5">Every 5 seconds</option>
+                  <option value="15">Every 15 seconds</option>
+                  <option value="0">Manual refresh only</option>
+                </select>
+              </div>
+              <div class="form-row-inline">
+                <label for="set-theme">Theme</label>
+                <select id="set-theme" class="select">
+                  <option value="dark">Dark (Default)</option>
+                  <option value="light">Light</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Quarantine &amp; Firewall Logging</h3>
+              <div class="form-row-inline">
+                <label for="set-q-ret">Soft Quarantine Retention</label>
+                <select id="set-q-ret" class="select">
+                  <option value="24">24 hours</option>
+                  <option value="48">48 hours (Recommended)</option>
+                  <option value="72">72 hours</option>
+                </select>
+              </div>
+              <div class="form-row-inline">
+                <label for="set-q-cap">Quarantine Disk Cap (MB)</label>
+                <input type="number" id="set-q-cap" class="input input-sm" min="64" max="51200" step="64">
+              </div>
+              <div class="settings-btn-row">
+                <button class="btn btn-sm btn-primary" id="btn-save-settings" type="button">Save Settings</button>
+                <button class="btn btn-sm" id="btn-set-droplog" type="button">Toggle pfirewall.log</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Data, Baseline &amp; Rules</h3>
+              <p class="muted-text mono" id="set-data-dir">—</p>
+              <div class="settings-btn-row wrap">
+                <button class="btn btn-sm" id="btn-set-baseline" type="button">Reset / Capture Baseline</button>
+                <button class="btn btn-sm" id="btn-set-rules" type="button">Manage rules.json</button>
+                <button class="btn btn-sm" id="btn-open-datadir" type="button">Show Data Folder</button>
+                <button class="btn btn-sm btn-danger" id="btn-quit-app" type="button">Quit Completely</button>
+              </div>
+            </div>
+
+            <div class="card span-2">
+              <h3>About &amp; Live Resource Footprint</h3>
+              <div class="about-grid mono" id="about-grid">
+                <div><span class="kpi-label">App</span><strong id="ab-name">PC Pulse Guard</strong></div>
+                <div><span class="kpi-label">OS / Runtime</span><span id="ab-os">—</span></div>
+                <div><span class="kpi-label">Go Heap / Sys</span><span id="ab-heap">—</span></div>
+                <div><span class="kpi-label">Daemon RSS</span><span id="ab-rss">—</span></div>
+                <div><span class="kpi-label">PID / Uptime</span><span id="ab-pid">—</span></div>
+                <div><span class="kpi-label">Localhost API</span><span id="ab-api">—</span></div>
+                <div><span class="kpi-label">Window Mode</span><span id="ab-win">—</span></div>
+                <div><span class="kpi-label">WebView2 Found</span><span id="ab-wv2">—</span></div>
+              </div>
+              <p class="muted-text" style="margin-top:10px">100% offline &amp; local-first. Zero telemetry, zero external API calls, zero login walls.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Collapsible Bottom Activity / Log Drawer -->
+      <div class="log-drawer" id="log-drawer" data-open="false">
+        <div class="drawer-bar">
+          <button class="drawer-toggle" id="btn-drawer-toggle" type="button">
+            <span>Activity Log Drawer</span>
+            <span class="badge" id="drawer-count">0</span>
+            <span id="drawer-chevron">▲</span>
+          </button>
+          <div class="drawer-controls" id="drawer-controls">
+            <div class="drawer-filters" id="drawer-filters">
+              <button class="chip chip-xs active" data-lvl="ALL" type="button">ALL</button>
+              <button class="chip chip-xs" data-lvl="INFO" type="button">INFO</button>
+              <button class="chip chip-xs" data-lvl="WARN" type="button">WARN</button>
+              <button class="chip chip-xs" data-lvl="ALERT" type="button">ALERT</button>
+              <button class="chip chip-xs" data-lvl="CLEAN" type="button">CLEAN</button>
+              <button class="chip chip-xs" data-lvl="LEASE" type="button">LEASE</button>
+            </div>
+            <button class="btn btn-xs" id="btn-log-pause" type="button">Pause Scroll</button>
+            <button class="btn btn-xs" id="btn-log-copy" type="button">Copy Visible</button>
+            <button class="btn btn-xs" id="btn-log-clear" type="button">Clear View</button>
+            <button class="btn btn-xs" id="btn-log-export" type="button">Export Log</button>
+          </div>
+        </div>
+        <div class="drawer-body mono" id="drawer-body" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Confirmation Modal -->
+  <div class="modal-backdrop" id="modal-confirm" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <div class="modal-head"><h3 id="confirm-title">Confirm Action</h3><button class="icon-close" data-close-modal="modal-confirm" type="button">×</button></div>
+      <div class="modal-body" id="confirm-body"></div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modal-confirm" type="button">Cancel</button>
+        <button class="btn btn-danger" id="confirm-ok-btn" type="button">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add / Edit Ecosystem Rule Modal -->
+  <div class="modal-backdrop" id="modal-eco-rule" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="eco-modal-title">
+      <div class="modal-head"><h3 id="eco-modal-title">Add Ecosystem Rule</h3><button class="icon-close" data-close-modal="modal-eco-rule" type="button">×</button></div>
+      <form id="eco-rule-form" class="modal-body form-stack">
+        <input type="hidden" id="eco-id">
+        <label>Name <input class="input" id="eco-name" required placeholder="e.g., SutraSwitch"></label>
+        <label>Category
+          <select class="select" id="eco-category">
+            <option value="ecosystem">My Ecosystem</option>
+            <option value="dev">Local Dev Server</option>
+            <option value="media-ai">FFmpeg / AI Pipeline</option>
+          </select>
+        </label>
+        <label>Description <input class="input" id="eco-desc" placeholder="What does this tool do?"></label>
+        <label>Process Names (comma-separated) <input class="input mono" id="eco-procs" placeholder="e.g., app.exe, python.exe"></label>
+        <label>Ports (optional, comma-separated) <input class="input mono" id="eco-ports" placeholder="e.g., 3000, 8443"></label>
+        <div class="two-col-tight">
+          <label>Protocol
+            <select class="select" id="eco-proto"><option value="TCP">TCP</option><option value="UDP">UDP</option><option value="ANY">ANY</option></select>
+          </label>
+          <label>Direction
+            <select class="select" id="eco-dir"><option value="Both">Both</option><option value="Inbound">Inbound</option><option value="Outbound">Outbound</option></select>
+          </label>
+        </div>
+        <div class="scope-checks">
+          <span>Allowed Scopes:</span>
+          <label><input type="checkbox" id="eco-sc-loop" checked> Loopback</label>
+          <label><input type="checkbox" id="eco-sc-lan"> LAN</label>
+          <label><input type="checkbox" id="eco-sc-wan"> WAN</label>
+        </div>
+        <label>Notes <input class="input" id="eco-notes" placeholder="Optional guidance"></label>
+        <div class="modal-foot">
+          <button class="btn" data-close-modal="modal-eco-rule" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Rule</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Raw rules.json Editor Modal -->
+  <div class="modal-backdrop" id="modal-raw-json" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="raw-json-title">
+      <div class="modal-head"><h3 id="raw-json-title">Edit config/rules.json</h3><button class="icon-close" data-close-modal="modal-raw-json" type="button">×</button></div>
+      <div class="modal-body">
+        <p class="muted-text" style="margin-bottom:8px">JSON is validated on both client and backend before saving atomically.</p>
+        <textarea id="raw-json-area" class="code-area mono" spellcheck="false"></textarea>
+        <div id="raw-json-err" class="form-err" hidden></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" id="btn-format-json" type="button">Format</button>
+        <button class="btn" data-close-modal="modal-raw-json" type="button">Cancel</button>
+        <button class="btn btn-primary" id="btn-save-raw-json" type="button">Validate &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Temporary Dev Port Lease Modal -->
+  <div class="modal-backdrop" id="modal-lease" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="lease-modal-title">
+      <div class="modal-head"><h3 id="lease-modal-title">Start Temporary Dev Port Lease</h3><button class="icon-close" data-close-modal="modal-lease" type="button">×</button></div>
+      <form id="lease-form" class="modal-body form-stack">
+        <input type="hidden" id="ls-rule-id">
+        <input type="hidden" id="ls-fw-name">
+        <label>Label <input class="input" id="ls-label" required placeholder="e.g., Vite Dev Server LAN Test"></label>
+        <div class="two-col-tight">
+          <label>Port <input class="input mono" id="ls-port" type="number" min="1" max="65535" required placeholder="3000"></label>
+          <label>Protocol
+            <select class="select" id="ls-proto"><option value="TCP">TCP</option><option value="UDP">UDP</option></select>
+          </label>
+        </div>
+        <label>Scope
+          <select class="select" id="ls-scope"><option value="LAN">LAN (Local Wi-Fi)</option><option value="Loopback">Loopback</option><option value="WAN">WAN / Public</option></select>
+        </label>
+        <div>
+          <div class="kpi-label" style="margin-bottom:6px">Duration Preset</div>
+          <div class="preset-row">
+            <button class="btn btn-sm" type="button" data-lease-min="60">1 hr</button>
+            <button class="btn btn-sm" type="button" data-lease-min="120">2 hrs</button>
+            <button class="btn btn-sm" type="button" data-lease-min="240">4 hrs</button>
+            <input class="input input-sm mono" id="ls-min" type="number" min="1" max="1440" value="60" style="width:92px" aria-label="Custom minutes"> <span class="muted-inline">min</span>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn" data-close-modal="modal-lease" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Start Lease Timer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

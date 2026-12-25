@@ -1,0 +1,22 @@
+# Build outputs & portable release archives (published via GitHub Releases)
+dist/
+*.exe
+*.zip
+SHA256SUMS.txt
+
+# Runtime user state & soft-quarantine data
+data/
+_quarantine/
+*.log
+*.jsonl
+*.tmp
+instance.lock
+ui-profile/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+.vscode/
+.idea/
